@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Xe Tự Hành Mini – V7.6</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:"Montserrat",system-ui,sans-serif;
+      background:#02040a;
+      color:#fefefe;
+      height:100vh;
+      overflow:hidden;
+    }
+
+    /* ==== BACKGROUND ==== */
+    #bg-base{
+      position:fixed; inset:0;
+      background:
+        radial-gradient(circle at 15% 20%,rgba(0,180,255,.45),transparent 65%),
+        radial-gradient(circle at 80% 80%,rgba(0,255,200,.3),transparent 70%),
+        linear-gradient(135deg,#000815,#000);
+      filter:blur(30px) brightness(1.15);
+      z-index:-3;
+    }
+    #bg-grid{
+      position:fixed; left:0; right:0; bottom:-12%; height:72%;
+      background:
+        repeating-linear-gradient(90deg,rgba(0,255,255,.35) 0 1px,transparent 1px 60px),
+        repeating-linear-gradient(0deg,rgba(0,255,255,.3) 0 1px,transparent 1px 50px);
+      opacity:.35;
+      transform-origin:50% 100%;
+      transform:perspective(900px) rotateX(72deg);
+      z-index:-2;
+      animation:gridFlow 4s linear infinite;
+    }
+    @keyframes gridFlow{
+      from{background-position:0 0,0 0;}
+      to{background-position:0 90px,0 220px;}
+    }
+
+    #tunnel{
+      position:fixed; inset:0; pointer-events:none; z-index:-1;
+      mix-blend-mode:screen; opacity:0; transform:scale(0.3);
+    }
+    #tunnel::before{
+      content:""; position:absolute; inset:-50%;
+      background:
+        radial-gradient(circle,rgba(0,255,255,.7) 0,rgba(0,255,255,.35) 4%,transparent 35%),
+        repeating-radial-gradient(circle,rgba(0,255,255,.25) 0,transparent 2px,transparent 18px);
+    }
+    .tunnel-anim{animation:tunnelZoom .7s ease-out forwards;}
+    @keyframes tunnelZoom{
+      0%{opacity:.9;transform:scale(0.3);}
+      60%{opacity:.5;transform:scale(1.7);}
+      100%{opacity:0;transform:scale(2.4);}
+    }
+
+    /* ==== SLIDES ==== */
+    #app{position:relative;width:100%;height:100vh;}
+
+    .slide{
+      position:absolute; inset:0;
+      padding:56px 7vw 80px;
+      display:flex; align-items:center; justify-content:space-between; gap:40px;
+
+      opacity:0;
+      transform:translateX(140px) scale(.85);
+      filter:blur(12px);
+      pointer-events:none;
+      transition:.7s ease;
+    }
+    .slide.active{
+      opacity:1;
+      transform:translateX(0) scale(1);
+      filter:blur(0);
+      pointer-events:auto;
+    }
+
+    .col-text{flex:0.8;}
+    .col-img{flex:1.5;display:flex;justify-content:center;}
+
+    /* ==== TEXT BOX ==== */
+    .text-card{
+      background:rgba(0,25,40,.7);
+      border-radius:24px;
+      padding:26px 28px;
+      border:1px solid rgba(120,230,255,.35);
+      box-shadow:0 0 32px rgba(0,0,0,.7);
+      backdrop-filter:blur(14px);
+    }
+    .kicker{font-size:12px;opacity:.75;text-transform:uppercase;margin-bottom:10px;letter-spacing:.22em;}
+    .title{font-size:clamp(34px,4vw,54px);font-weight:800;margin-bottom:14px;text-shadow:0 0 22px rgba(0,240,255,.85);}
+    ul{list-style:none;display:grid;gap:9px;font-size:clamp(16px,1.6vw,19px);}
+    ul li::before{content:"✦";margin-right:8px;color:#00eaff;}
+    .highlight{color:#79f2ff;font-weight:600;}
+
+    /* ==== FRAME ẢNH CHUNG ==== */
+    .img-wrap{
+      width:100%;
+      max-width:1200px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .img-frame{
+      width:100%;
+      aspect-ratio:16/9;
+      border-radius:26px;
+      overflow:hidden;
+      background:#001018;
+      border:1px solid rgba(150,255,255,.4);
+      transform:scale(.9);
+      transition:.7s ease;
+    }
+    .slide.active .img-frame{transform:scale(1);filter:brightness(1.12);box-shadow:0 0 240px rgba(0,255,255,.7);}
+    .img-frame img{width:100%;height:100%;object-fit:cover;border-radius:20px;}
+
+    /* ==== ẢNH VUÔNG CHO SLIDE 3 + 5 ==== */
+    .img-frame.square{
+      aspect-ratio:1/1;
+      border-radius:30px;
+    }
+    .img-frame.square img{
+      object-fit:cover;
+      border-radius:24px;
+    }
+
+    /* ==== CAPTION ==== */
+    .img-caption{
+      background:rgba(0,25,40,.9);
+      padding:10px 18px;
+      border-radius:18px;
+      text-align:center;
+      color:#dffcff;
+      font-size:15px;
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter:blur(10px);
+      font-weight:500;
+    }
+
+    /* ==== SLIDE 2 GRID ==== */
+    .img-grid{
+      width:100%;max-width:900px;
+      display:grid;grid-template-columns:repeat(2,1fr);gap:18px;
+    }
+    .img-tile{display:flex;flex-direction:column;gap:10px;}
+  </style>
+</head>
+
+<body>
+
+<div id="bg-base"></div>
+<div id="bg-grid"></div>
+<div id="tunnel"></div>
+
+<div id="app">
+
+  <!-- SLIDE 1 -->
+  <section class="slide active">
+    <div class="col-text">
+      <div class="text-card">
+        <div class="kicker">Dự án khoa học kĩ thuật</div>
+        <div class="title">Xe Tự Hành Mini</div>
+        <ul>
+          <li>Mô hình xe bus tự chạy trong khuôn viên trường.</li>
+          <li>Dùng <span class="highlight">ESP32-CAM + Arduino Mega + AI YOLO</span>.</li>
+          <li>Chi phí thấp, dễ triển khai.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-img">
+      <div class="img-wrap">
+        <div class="img-frame">
+          <img src="https://sf-static.upanhlaylink.com/img/image_202511274e3197e43b0c495e0d33a114c600bd45.jpg">
+        </div>
+        <div class="img-caption">Ảnh tổng quan mô hình xe tự hành mini.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide">
+    <div class="col-text">
+      <div class="text-card">
+        <div class="kicker">Vấn đề</div>
+        <div class="title">Vì sao cần đề tài?</div>
+        <ul>
+          <li>Khu vực hẹp → xe lớn khó di chuyển an toàn.</li>
+          <li>Giá thành cao → khó tiếp cận AI – robot.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-img">
+      <div class="img-grid">
+        <div class="img-tile">
+          <div class="img-frame">
+            <img src="https://images2.thanhnien.vn/zoom/736_460/528068263637045248/2025/8/27/nt07641-17562632556871676651894-218-0-1675-2331-crop-17562669154341591095638.jpg">
+          </div>
+          <div class="img-caption">Không gian đông người → nguy cơ va chạm cao.</div>
+        </div>
+        <div class="img-tile">
+          <div class="img-frame">
+            <img src="https://vnn-imgs-f.vgcloud.vn/2019/04/11/22/sai-gon-ket-xe-khap-noi-3.jpg">
+          </div>
+          <div class="img-caption">Lối đi nhỏ khiến xe lớn khó hoạt động.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 — ẢNH VUÔNG + LINK MỚI -->
+  <section class="slide">
+    <div class="col-text">
+      <div class="text-card">
+        <div class="kicker">Mục tiêu</div>
+        <div class="title">Xe phải làm được gì?</div>
+        <ul>
+          <li><span class="highlight">Tự chạy</span> theo tuyến.</li>
+          <li><span class="highlight">Tự dừng</span> khi gặp vật cản.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-img">
+      <div class="img-wrap">
+        <div class="img-frame square">
+          <img src="https://sf-static.upanhlaylink.com/img/image_2025112724008edebf621f0399a8da69c4561c86.jpg">
+        </div>
+        <div class="img-caption">Hệ thống hoạt động theo mục tiêu đã lập trình.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide">
+    <div class="col-text">
+      <div class="text-card">
+        <div class="kicker">Thiết kế</div>
+        <div class="title">Nguyên lí hoạt động</div>
+        <ul>
+          <li>ESP32-CAM gửi hình ảnh.</li>
+          <li>Máy tính chạy YOLO.</li>
+          <li>Arduino điều khiển chuyển động.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-img">
+      <div class="img-wrap">
+        <div class="img-frame">
+          <img src="https://sf-static.upanhlaylink.com/img/image_20251127ed2c61c11a6e5ad33f33a393e34cb40c.jpg">
+        </div>
+        <div class="img-caption">Sơ đồ khối và wiring hệ thống.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 — ẢNH VUÔNG + LINK MỚI -->
+  <section class="slide">
+    <div class="col-text">
+      <div class="text-card">
+        <div class="kicker">Kết quả</div>
+        <div class="title">Hiệu năng thực tế</div>
+        <ul>
+          <li>Tỉ lệ tránh vật cản: <span class="highlight">~92%</span>.</li>
+          <li>Dừng cách vật 5–7 cm.</li>
+          <li>FPS: 12–15 | Delay: 180–250 ms.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-img">
+      <div class="img-wrap">
+        <div class="img-frame square">
+          <img src="https://sf-static.upanhlaylink.com/img/image_202511277e64b551ef3174e069b1778e60643c7c.jpg">
+        </div>
+        <div class="img-caption">Khoảnh khắc xe dừng trước vật cản thực tế.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 -->
+  <section class="slide">
+    <div class="col-text">
+      <div class="text-card">
+        <div class="kicker">Hướng phát triển</div>
+        <div class="title">Tương lai của mô hình</div>
+        <ul>
+          <li>Thêm cảm biến Lidar.</li>
+          <li>Dùng Jetson Nano chạy AI on-board.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-img">
+      <div class="img-wrap">
+        <div class="img-frame">
+          <img src="https://xedienxanh.net/wp-content/uploads/2025/05/cam-bien-lidar-thumbnail-1024x503.png?v=1747141011">
+        </div>
+        <div class="img-caption">Ý tưởng nâng cấp trong tương lai.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="hint">Dùng phím ← → hoặc Space để chuyển slide</div>
+<div class="indicator" id="indicator">1 / 6</div>
+
+<div class="controls">
+  <button class="btn" onclick="prevSlide()">← Back</button>
+  <button class="btn" onclick="nextSlide()">Next →</button>
+</div>
+
+<script>
+  const slides=document.querySelectorAll('.slide');
+  const indicator=document.getElementById('indicator');
+  const tunnel=document.getElementById('tunnel');
+  let current=0;
+
+  function playTunnel(){
+    tunnel.classList.remove('tunnel-anim');
+    void tunnel.offsetWidth;
+    tunnel.classList.add('tunnel-anim');
+  }
+
+  function updateSlides(){
+    slides.forEach((s,i)=>s.classList.toggle('active',i===current));
+    indicator.textContent=(current+1)+" / "+slides.length;
+  }
+
+  function nextSlide(){
+    if(current<slides.length-1){
+      current++; playTunnel(); updateSlides();
+    }
+  }
+  function prevSlide(){
+    if(current>0){
+      current--; playTunnel(); updateSlides();
+    }
+  }
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==="ArrowRight"||e.key===" ") nextSlide();
+    if(e.key==="ArrowLeft") prevSlide();
+  });
+
+  updateSlides();
+</script>
+
+</body>
+</html>
